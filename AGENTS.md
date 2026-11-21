@@ -7,3 +7,60 @@ This version has breaking changes — APIs, conventions, and file structure may 
 This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
 
 <!-- END:nextjs-agent-rules -->
+
+# Конвенции этого проекта (портфолио Надин)
+
+Сайт — один файл `public/nadina-portfolio.html` (HTML+CSS+JS, без сборки), отдаётся на `/`
+через rewrite в `next.config.ts`. Деплой на Vercel автоматический из ветки `main`.
+
+## Git-процесс
+Рабочая ветка — `claude/portfolio-animation-domain-hxqe4l`. На каждое изменение:
+1. Правки → коммит в рабочей ветке → `git push`.
+2. `git checkout main && git fetch origin main && git merge origin/main --no-edit`.
+3. `git merge --no-ff claude/portfolio-animation-domain-hxqe4l` → `git push origin main`.
+4. `git checkout claude/portfolio-animation-domain-hxqe4l` обратно.
+Никогда не пушь в `main` без прогона через рабочую ветку. Перед пушем — локальная проверка
+(см. ниже), не вслепую.
+
+## Проверка перед пушем
+Запусти `python3 -m http.server` в `public/` (через `file://` ломаются абсолютные пути
+`/media/...`) и сними скриншоты через Playwright хотя бы на трёх ширинах: десктоп (~1280),
+планшет (~768–900 — именно здесь чаще всего всплывают поломки flex-wrap, не только на
+телефоне/десктопе), телефон (~390). Проверяй и RU, и EN — переключатель языка в шапке.
+
+## Модель данных `projects`
+Массив `const projects = [...]` в `<script>`. У каждого проекта:
+`id, category, badge ("spec"|"personal"), tools: [...], taskKind? ("idea", по умолчанию "task"),
+media-поля (video/cover/coverImg/photos/series), ru: {title, format, desc, task, role, footnote},
+en: {то же самое}`.
+- Порядок инструментов в `tools` — сначала инструменты генерации/редактирования изображения
+  (Midjourney → Nano Banana → GPT Image), потом анимация (Seedance/Kling). Не переставлять
+  без явной просьбы.
+- Порядок плашек-категорий в фильтре определяется порядком ПЕРВОГО появления категории в
+  массиве `projects`, отдельного списка порядка нет. Чтобы переставить плашку — переставь
+  соответствующий проект в массиве.
+- `footnote`, `task`/`role` — per-project поля (не общий текст в словаре `dict`), рендерятся
+  в `renderModalContent()`.
+- i18n самодельный: `dict[lang][key]` + `data-i18n`, применяется через `el.textContent = v`
+  (НЕ innerHTML) — значит, HTML-теги в строках словаря не работают; перенос строки делать
+  через `\n`, это поддерживает `splitWords()`.
+
+## Текстовые правила
+- Русский текст — грамотный, живой, БЕЗ длинных тире (—) как стилистического костыля.
+- Без перечислений вида "X, Y, Z" и конструкций "не X, а Y" в копирайте.
+- Английский текст, если дан пользователем дословно, — вставлять точно как написано,
+  включая типографские апострофы (’), не ASCII (').
+- Без личных биографических подробностей "от себя".
+
+## Дизайн-система
+Токены в `:root`: `--bg` (холодный графит-серебро), `--accent` (ультрамарин #3a4a8a),
+`--frame` (глубокий графит #17181b), `--text`/`--muted`. Заголовочный шрифт — Bricolage
+Grotesque. Рукописный шрифт (подпись в hero и заголовок в контактах) — Great Vibes/Marck
+Script. Декоративные цветные "пятна"-кляксы на фоне — пробовали, пользователь явно
+отклонил ("выглядит как грязь"), не возвращать без прямой просьбы.
+
+## Чего не делать без явной просьбы
+- Не добавлять в это личное портфолио коммерческие/командные ролики.
+- Не запускать веб-поиск по трендам дизайна по своей инициативе.
+- Не менять реальный сайт, если пользователь попросил сначала показать превью, — ждать
+  подтверждения.
