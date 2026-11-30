@@ -986,8 +986,13 @@ document.addEventListener("click", e => { if (pmMenuEl && pmMenuEl.classList.con
 /* ===== Фильтр категорий над "Историями" ===== */
 let activeCategory = "all";
 const catFiltersEl = document.getElementById("catFilters");
+/* Порядок плашек закреплён и НЕ зависит от порядка работ в projects.
+   Работы можно переставлять как угодно, плашки останутся в этом порядке.
+   Категория без работ не показывается; новая категория, которой нет в списке, встаёт в конец. */
+const categoryOrder = ["storytelling", "brand", "creative", "photo"];
 function renderCatFilters() {
-  const cats = [...new Set(projects.map(p => p.category))];
+  const used = new Set(projects.map(p => p.category));
+  const cats = [...categoryOrder.filter(c => used.has(c)), ...[...used].filter(c => !categoryOrder.includes(c))];
   catFiltersEl.innerHTML = ["all", ...cats].map(c => {
     const label = c === "all" ? dict[lang]["work.all"] : ((categories[c] || {})[lang] || c);
     return `<button type="button" class="cat-pill" data-cat="${c}" aria-pressed="${c === activeCategory}">${label}</button>`;
