@@ -928,7 +928,7 @@ function renderModalContent(p) {
   const taskLine = t.task ? `<p class="case-desc" style="margin-top:10px"><strong>${taskLabel}</strong> ${t.task}</p>` : "";
   const roleLine = t.role ? `<p class="case-desc" style="margin-top:10px"><strong>${dict[lang]["case.role"]}</strong> ${t.role}</p>` : "";
   const footnote = t.footnote || dict[lang]["case.disclaimer"];
-  pmCaption.innerHTML = `<span class="pv-title">${t.title}</span><span class="pv-format">${t.format}</span><span class="pv-tags">${badgeTag}<span class="pv-disclaimer-tag">${dict[lang]["case.disclaimer.short"]}</span></span>`;
+  pmCaption.innerHTML = `<span class="pv-title">${t.title}</span><span class="pv-format">${t.format}</span><span class="pv-tags">${badgeTag}</span>`;
   pmInfo.innerHTML = `
     <div class="pv-info-top">
       <p class="case-type">${cat}${badge}</p>
