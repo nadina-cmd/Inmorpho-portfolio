@@ -236,6 +236,15 @@
   .tile-icon svg { width: 15px; height: 15px; }
   .tile:hover .tile-icon, .tile:focus-visible .tile-icon { opacity: 1; transform: none; }
   @media (hover: none) { .tile-icon { opacity: 1; transform: none; } }
+  /* Телефон: две плитки в строке, формат 3:4 */
+  @media (max-width: 639px) {
+    .cases { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    .tile { aspect-ratio: 3 / 4; }
+    .tile-top { left: 8px; right: 8px; top: 8px; gap: 4px; }
+    .tile-cat { font-size: .62rem; padding: 3px 8px; letter-spacing: .02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+    .tile-icon { width: 26px; height: 26px; }
+    .tile-icon svg { width: 12px; height: 12px; }
+  }
 
 
   /* ===== ОКНО ПРОСМОТРА ===== */
