@@ -1,0 +1,34 @@
+# InMorpho Studio / Nadina Shirina — robots.txt
+# Default: allow. This site has no private or admin areas to protect.
+
+User-agent: *
+Allow: /
+
+# --- Search indexing ---
+User-agent: Googlebot
+Allow: /
+
+User-agent: Bingbot
+Allow: /
+
+# --- Google AI training token (kept separate from Googlebot/search by Google's own design) ---
+User-agent: Google-Extended
+Allow: /
+
+# --- AI answer engines: indexing + on-demand fetch bots ---
+User-agent: OAI-SearchBot
+Allow: /
+
+User-agent: ChatGPT-User
+Allow: /
+
+User-agent: Claude-SearchBot
+Allow: /
+
+User-agent: Claude-User
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
+Sitemap: https://www.inmorphostudio.com/sitemap.xml
