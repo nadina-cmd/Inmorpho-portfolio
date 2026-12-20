@@ -7,6 +7,10 @@ const nextConfig: NextConfig = {
         source: "/",
         destination: "/nadina-portfolio.html",
       },
+      {
+        source: "/work/:slug",
+        destination: "/work/:slug.html",
+      },
     ];
   },
 };
