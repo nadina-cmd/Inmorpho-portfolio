@@ -292,7 +292,7 @@ ${jsonLd(graph)}
   <article class="watch">
     <div class="wrap">
       <div class="stage">
-        <video src="/media/work/${p.video}.mp4" poster="${p.poster}" width="${p.w}" height="${p.h}" style="aspect-ratio:${p.w}/${p.h}" controls playsinline preload="metadata" title="${esc(en.h1)}"></video>
+        <video src="/media/work/${p.video}.mp4" poster="${p.poster}" width="${p.w}" height="${p.h}" style="aspect-ratio:${p.w}/${p.h}" controls muted playsinline preload="metadata" title="${esc(en.h1)}"></video>
       </div>
       <div class="info">
         <p class="type">${both(l => categories[pr.category][l])}${badge}</p>

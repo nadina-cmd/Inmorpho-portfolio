@@ -281,8 +281,10 @@
     display: grid; place-items: center; background: rgba(255,255,255,.12); color: #fff; transition: background .25s; }
   .pv-close:hover { background: rgba(255,255,255,.22); }
   .pv-close svg { width: 17px; height: 17px; }
-  .pv-media { display: flex; align-items: center; justify-content: center; max-width: 100%; height: min(70vh, 620px); }
+  .pv-media { display: flex; align-items: center; justify-content: center; max-width: 100%; --pvh: min(70vh, 620px); height: var(--pvh); }
   .pv-media video, .pv-media img { height: 100%; width: auto; max-width: 100%; max-height: 100%; border-radius: 10px; background: #000; display: block; object-fit: contain; }
+  /* плеер точно по размеру кадра, без чёрных полос: клик по полю вокруг кадра закрывает окно */
+  .pv-media .fit { aspect-ratio: var(--ar); width: calc(var(--pvh) * var(--ar)); height: auto; }
   .pv-nav { display: flex; align-items: center; justify-content: center; gap: 18px; margin-top: 18px; }
   .pv-nav[hidden] { display: none; }
   .pv-arrow { width: 38px; height: 38px; border-radius: 50%; border: 0; cursor: pointer; display: grid; place-items: center;
@@ -293,14 +295,14 @@
   @media (max-width: 640px) {
     .pv-caption { top: auto; bottom: 20px; left: 16px; right: 16px; }
     .pv-stage { padding-bottom: 96px; }
-    .pv-media { height: min(58vh, 520px); }
+    .pv-media { --pvh: min(58vh, 520px); }
   }
 
   .pv-info { position: relative; background: var(--frame); color: #fff; padding: 8px clamp(20px, 5vw, 56px) clamp(40px, 6vw, 72px); overflow: hidden; }
   @media (min-width: 900px) {
     .pm { display: flex; flex-direction: row-reverse; align-items: center; justify-content: center; gap: clamp(24px, 4vw, 56px); overflow: hidden; }
     .pv-stage { flex: 0 1 auto; min-height: 0; padding: 0; }
-    .pv-media { height: min(78vh, 680px); }
+    .pv-media { --pvh: min(78vh, 680px); }
     .pv-info { flex: 0 1 380px; max-width: 380px; max-height: 86svh; overflow-y: auto; padding: 0; display: flex; flex-direction: column; justify-content: center;
       text-align: right; align-items: flex-end;
       scrollbar-width: none; -ms-overflow-style: none; }
@@ -880,7 +882,9 @@
 
 <script>
 /* ===== ВИДЕО: реальные файлы в /media/work/ ===== */
+/* Звук по умолчанию ВСЕГДА выключен, зритель включает его сам кнопкой в плеере */
 function setVideo(el, id, autoplay) {
+  el.muted = true;
   el.src = "media/work/" + id + ".mp4";
   if (autoplay) el.play().catch(() => {});
 }
@@ -891,7 +895,7 @@ function setVideo(el, id, autoplay) {
    media:    пусто = заглушка; или путь к кадру/видео, например "work/agmes.mp4"
    page:     адрес страницы просмотра /work/... (страницы собирает scripts/build-work-pages.mjs)
    video/cover/coverImg: имя файла (без расширения) в /public/media/work/
-     video    → .mp4, играет со звуком в лайтбоксе
+     video    → .mp4, играет в окне просмотра, звук по умолчанию выключен
      cover    → .mp4, немой луп-превью в карточке (если нет cover, крутится video)
      coverImg → .jpg, статичная обложка вместо видео-превью
    tools:    инструменты именно этого проекта — оставь только те, что использовала */
@@ -1099,18 +1103,27 @@ function pvPauseMedia() {
   const v = pmMedia.querySelector("video");
   if (v) v.pause();
 }
+/* Пропорции кадра известны только после загрузки; эти события не всплывают, поэтому ловим на погружении */
+function pvFitMedia(e) {
+  const m = e.target, w = m.videoWidth || m.naturalWidth, h = m.videoHeight || m.naturalHeight;
+  if (!w || !h) return;
+  m.style.setProperty("--ar", w / h);
+  m.classList.add("fit");
+}
+pmMedia.addEventListener("loadedmetadata", pvFitMedia, true);
+pmMedia.addEventListener("load", pvFitMedia, true);
 function pvRenderMedia() {
   const p = pvProject;
   pvPauseMedia();
   if (p.series) {
     const item = p.series[pvIndex];
-    pmMedia.innerHTML = `<video data-vid="${item.id}" controls playsinline autoplay></video>`;
+    pmMedia.innerHTML = `<video data-vid="${item.id}" controls playsinline autoplay muted></video>`;
     setVideo(pmMedia.querySelector("video"), item.id, true);
   } else if (p.photos) {
     const t = p[lang] || p.en;
     pmMedia.innerHTML = `<img src="media/work/${p.photos[pvIndex]}" alt="${t.title} ${pvIndex + 1}">`;
   } else {
-    pmMedia.innerHTML = `<video data-vid="${p.video}" controls playsinline autoplay></video>`;
+    pmMedia.innerHTML = `<video data-vid="${p.video}" controls playsinline autoplay muted></video>`;
     setVideo(pmMedia.querySelector("video"), p.video, true);
   }
   const total = pvCount(p);
@@ -1196,6 +1209,16 @@ function closeProjectModal() {
   currentProjectId = null;
 }
 document.getElementById("pmClose").addEventListener("click", closeProjectModal);
+/* Клик по пустому полю вокруг видео закрывает просмотр. Само видео, стрелки, тексты и кнопки не закрывают.
+   Нажатие тоже должно начаться на пустом поле, чтобы окно не закрывалось при выделении текста. */
+const pmKeep = "video, img, button, a, .pv-nav, .pv-caption, .pv-info > *";
+let pmDownOnField = false;
+pm.addEventListener("pointerdown", e => { pmDownOnField = !e.target.closest(pmKeep); });
+pm.addEventListener("click", e => {
+  if (!pmDownOnField || e.target.closest(pmKeep)) return;
+  if (pmMenuEl && pmMenuEl.classList.contains("open")) return; /* первый клик закрывает только меню «Поделиться» */
+  closeProjectModal();
+});
 document.addEventListener("keydown", e => { if (e.key === "Escape" && pm.classList.contains("open")) closeProjectModal(); });
 document.addEventListener("click", e => { if (pmMenuEl && pmMenuEl.classList.contains("open") && !e.target.closest(".pm-more")) closeMenu(); });
 /* ===== Фильтр категорий над "Историями" ===== */
