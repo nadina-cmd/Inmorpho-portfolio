@@ -880,7 +880,9 @@
 
 <script>
 /* ===== ВИДЕО: реальные файлы в /media/work/ ===== */
+/* Звук по умолчанию ВСЕГДА выключен, зритель включает его сам кнопкой в плеере */
 function setVideo(el, id, autoplay) {
+  el.muted = true;
   el.src = "media/work/" + id + ".mp4";
   if (autoplay) el.play().catch(() => {});
 }
@@ -891,7 +893,7 @@ function setVideo(el, id, autoplay) {
    media:    пусто = заглушка; или путь к кадру/видео, например "work/agmes.mp4"
    page:     адрес страницы просмотра /work/... (страницы собирает scripts/build-work-pages.mjs)
    video/cover/coverImg: имя файла (без расширения) в /public/media/work/
-     video    → .mp4, играет со звуком в лайтбоксе
+     video    → .mp4, играет в окне просмотра, звук по умолчанию выключен
      cover    → .mp4, немой луп-превью в карточке (если нет cover, крутится video)
      coverImg → .jpg, статичная обложка вместо видео-превью
    tools:    инструменты именно этого проекта — оставь только те, что использовала */
@@ -1104,13 +1106,13 @@ function pvRenderMedia() {
   pvPauseMedia();
   if (p.series) {
     const item = p.series[pvIndex];
-    pmMedia.innerHTML = `<video data-vid="${item.id}" controls playsinline autoplay></video>`;
+    pmMedia.innerHTML = `<video data-vid="${item.id}" controls playsinline autoplay muted></video>`;
     setVideo(pmMedia.querySelector("video"), item.id, true);
   } else if (p.photos) {
     const t = p[lang] || p.en;
     pmMedia.innerHTML = `<img src="media/work/${p.photos[pvIndex]}" alt="${t.title} ${pvIndex + 1}">`;
   } else {
-    pmMedia.innerHTML = `<video data-vid="${p.video}" controls playsinline autoplay></video>`;
+    pmMedia.innerHTML = `<video data-vid="${p.video}" controls playsinline autoplay muted></video>`;
     setVideo(pmMedia.querySelector("video"), p.video, true);
   }
   const total = pvCount(p);
@@ -1196,6 +1198,16 @@ function closeProjectModal() {
   currentProjectId = null;
 }
 document.getElementById("pmClose").addEventListener("click", closeProjectModal);
+/* Клик по пустому полю вокруг видео закрывает просмотр. Само видео, стрелки, тексты и кнопки не закрывают.
+   Нажатие тоже должно начаться на пустом поле, чтобы окно не закрывалось при выделении текста. */
+const pmKeep = "video, img, button, a, .pv-nav, .pv-caption, .pv-info > *";
+let pmDownOnField = false;
+pm.addEventListener("pointerdown", e => { pmDownOnField = !e.target.closest(pmKeep); });
+pm.addEventListener("click", e => {
+  if (!pmDownOnField || e.target.closest(pmKeep)) return;
+  if (pmMenuEl && pmMenuEl.classList.contains("open")) return; /* первый клик закрывает только меню «Поделиться» */
+  closeProjectModal();
+});
 document.addEventListener("keydown", e => { if (e.key === "Escape" && pm.classList.contains("open")) closeProjectModal(); });
 document.addEventListener("click", e => { if (pmMenuEl && pmMenuEl.classList.contains("open") && !e.target.closest(".pm-more")) closeMenu(); });
 /* ===== Фильтр категорий над "Историями" ===== */
