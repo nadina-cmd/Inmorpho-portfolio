@@ -444,14 +444,6 @@
   .tools { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
   .tools li { padding: 6px 13px; border-radius: 999px; background: var(--paper); box-shadow: 0 0 0 1px rgba(0,0,0,.07); font-size: .82rem; font-weight: 500; }
 
-  /* инструменты */
-  .toolkit { margin-top: clamp(16px, 3vh, 40px); }
-  .tk-title { font-size: clamp(1.3rem, 1.8vw, 1.55rem); font-weight: 500; letter-spacing: -.02em; }
-  .tk-sub { color: var(--muted); margin-top: 10px; max-width: none; font-size: 1.05rem; }
-  .tk-grid { display: flex; flex-wrap: wrap; align-items: center; row-gap: 10px; margin-top: 14px; }
-  .tk-item { display: inline-flex; align-items: center; font-size: clamp(1.05rem, 1.5vw, 1.25rem); font-weight: 500; letter-spacing: -.015em; white-space: nowrap; }
-  .tk-item + .tk-item::before { content: ""; width: 4px; height: 4px; border-radius: 50%; background: var(--muted); opacity: .6; margin: 0 16px; }
-
   /* выбор почты: шторка в стиле iOS */
   .sheet-wrap { position: fixed; inset: 0; z-index: 80; display: flex; align-items: flex-end; justify-content: center;
     padding: 12px; padding-bottom: calc(12px + env(safe-area-inset-bottom, 0px));
@@ -532,8 +524,6 @@
     .lead { font-size: clamp(1.6rem, 2vw, 1.95rem); }
     .fact h3 { font-size: 1.22rem; margin-bottom: 8px; }
     .fact p { font-size: 1.14rem; line-height: 1.6; }
-    .tk-title { font-size: 1.8rem; }
-    .tk-item { font-size: 1.4rem; }
     .case-type { font-size: 1.05rem; }
     .case-title { font-size: clamp(2rem, 2.4vw, 2.4rem); }
     .case-format { font-size: 1.14rem; }
@@ -819,12 +809,6 @@
           </div>
         </div>
       </div>
-
-      <!-- ИНСТРУМЕНТЫ: список правится в массиве toolkit в скрипте -->
-      <div class="toolkit">
-        <h3 class="tk-title" data-i18n="tk.title">Tools</h3>
-        <div class="tk-grid" id="toolkit"></div>
-      </div>
     </div>
   </section>
 
@@ -1050,9 +1034,6 @@ const badges = {
   personal: { ru: "Авторский", en: "Personal" }
 };
 
-/* ===== ИНСТРУМЕНТЫ — правь здесь ===== */
-const toolkit = ["Midjourney", "Nano Banana", "GPT Image", "Seedance 2.5", "Kling"];
-
 var io = null, revealReady = false, renderedLang = null;
 function armReveal(els) {
   if (!revealReady) return;
@@ -1244,11 +1225,6 @@ function applyFilter() {
     el.style.display = (activeCategory === "all" || el.dataset.category === activeCategory) ? "" : "none";
   });
 }
-const tkEl = document.getElementById("toolkit");
-function renderToolkit() {
-  tkEl.innerHTML = toolkit.map((name, i) => `<span class="tk-item" data-reveal style="--d:${(i * 0.06).toFixed(2)}s">${name}</span>`).join("");
-  armReveal(tkEl.querySelectorAll("[data-reveal]"));
-}
 
 /* ===== ТЕКСТЫ RU / EN — правь здесь ===== */
 const dict = {
@@ -1277,8 +1253,6 @@ const dict = {
     "about.f2": "Бренд-фильмы · Рекламные кампании · Фешн-видео · Кино · AI-фотосессии",
     "about.f3t": "Как я работаю",
     "about.f3": "Изучение ДНК бренда, концепция, сценарий, раскадровка, генерация и монтаж в одних руках. Генеративное видео снимает ограничения классической съёмки. Любую эпоху и любое пространство можно построить без площадки, логистики и актёров, а идею клиент видит и правит задолго до финальной версии.",
-    "tk.title": "Инструменты",
-    "tk.sub": "Под каждую задачу подбираю свою модель и связку инструментов.",
     "work.title": "Проекты",
     "work.sub": "Бренд-фильмы, короткометражки и фильмы-настроения, созданные в нейросетях.",
     "work.all": "Все",
@@ -1321,8 +1295,6 @@ const dict = {
     "about.f2": "Brand films · Campaigns · Fashion editorial · Cinematic · AI Photoshoots",
     "about.f3t": "How I work",
     "about.f3": "Brand DNA research, concept, script, storyboard, generation and edit in one pair of hands. Generative video removes the limits of a conventional shoot. Any era or space can be built without a set, logistics or a cast, and the client sees and adjusts the idea long before the final cut.",
-    "tk.title": "Tools",
-    "tk.sub": "I match the model and the toolchain to each brief.",
     "work.title": "Projects",
     "work.sub": "Brand films, storytelling and mood films, created with AI.",
     "work.all": "All",
@@ -1382,7 +1354,7 @@ function setLang(l) {
   document.querySelectorAll(".lang button").forEach(b =>
     b.setAttribute("aria-pressed", String(b.dataset.lang === lang)));
   try { localStorage.setItem("lang", lang); } catch (e) {}
-  if (renderedLang !== lang) { renderCatFilters(); renderCases(); renderToolkit(); renderedLang = lang; }
+  if (renderedLang !== lang) { renderCatFilters(); renderCases(); renderedLang = lang; }
   moveIndicator(false);
   requestUpdate();
 }
