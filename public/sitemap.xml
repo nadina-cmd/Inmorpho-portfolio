@@ -1,9 +1,115 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:video="http://www.google.com/schemas/sitemap-video/1.1">
   <url>
     <loc>https://www.inmorphostudio.com/</loc>
-    <lastmod>2026-12-18</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>1.0</priority>
+    <lastmod>2026-12-20</lastmod>
+  </url>
+  <url>
+    <loc>https://www.inmorphostudio.com/work/le-smoking</loc>
+    <lastmod>2026-12-20</lastmod>
+    <video:video>
+      <video:thumbnail_loc>https://www.inmorphostudio.com/media/work/le-smoking-cover-poster.jpg</video:thumbnail_loc>
+      <video:title>Le Smoking</video:title>
+      <video:description>New York, the late sixties. Nan Kempner is turned away from La Côte Basque for wearing Yves Saint Laurent’s tuxedo trousers, so she returns in the jacket alone, worn as a mini dress.</video:description>
+      <video:content_loc>https://www.inmorphostudio.com/media/work/le-smoking.mp4</video:content_loc>
+      <video:duration>61</video:duration>
+      <video:publication_date>2026-09-18T10:59:55-04:00</video:publication_date>
+    </video:video>
+  </url>
+  <url>
+    <loc>https://www.inmorphostudio.com/work/agmes-heart</loc>
+    <lastmod>2026-12-20</lastmod>
+    <video:video>
+      <video:thumbnail_loc>https://www.inmorphostudio.com/media/work/agmes-heart-poster.jpg</video:thumbnail_loc>
+      <video:title>AGMES — Heart</video:title>
+      <video:description>She crosses the desert thirsting for something real and finds a pendant waiting at a hidden spring. AGMES works with spare sculptural forms that look shaped by nature. I placed them in a desert, where sand, water and light echo the lines of the pieces and the silence leaves the eye alone with the detail.</video:description>
+      <video:content_loc>https://www.inmorphostudio.com/media/work/agmes-heart.mp4</video:content_loc>
+      <video:duration>19</video:duration>
+      <video:publication_date>2026-09-02T07:36:14-04:00</video:publication_date>
+    </video:video>
+  </url>
+  <url>
+    <loc>https://www.inmorphostudio.com/work/agmes-bracelets</loc>
+    <lastmod>2026-12-20</lastmod>
+    <video:video>
+      <video:thumbnail_loc>https://www.inmorphostudio.com/media/work/agmes-bracelets-poster.jpg</video:thumbnail_loc>
+      <video:title>AGMES — Bracelets</video:title>
+      <video:description>Wind erases the dunes, while the form of a sculptural silver bracelet remains unchanged. AGMES works with spare sculptural forms that look shaped by nature. I placed them in a desert, where sand, water and light echo the lines of the pieces and the silence leaves the eye alone with the detail.</video:description>
+      <video:content_loc>https://www.inmorphostudio.com/media/work/agmes-bracelets.mp4</video:content_loc>
+      <video:duration>18</video:duration>
+      <video:publication_date>2026-09-02T07:30:54-04:00</video:publication_date>
+    </video:video>
+  </url>
+  <url>
+    <loc>https://www.inmorphostudio.com/work/agmes-earrings</loc>
+    <lastmod>2026-12-20</lastmod>
+    <video:video>
+      <video:thumbnail_loc>https://www.inmorphostudio.com/media/work/agmes-earrings-poster.jpg</video:thumbnail_loc>
+      <video:title>AGMES — Earrings</video:title>
+      <video:description>Light moves on and the shadow fades with it. A pair of silver earrings holds the line the wind erases. AGMES works with spare sculptural forms that look shaped by nature. I placed them in a desert, where sand, water and light echo the lines of the pieces and the silence leaves the eye alone with the detail.</video:description>
+      <video:content_loc>https://www.inmorphostudio.com/media/work/agmes-earrings.mp4</video:content_loc>
+      <video:duration>15</video:duration>
+      <video:publication_date>2026-09-02T08:19:08-04:00</video:publication_date>
+    </video:video>
+  </url>
+  <url>
+    <loc>https://www.inmorphostudio.com/work/mushrooms</loc>
+    <lastmod>2026-12-20</lastmod>
+    <video:video>
+      <video:thumbnail_loc>https://www.inmorphostudio.com/media/work/mushrooms-poster.jpg</video:thumbnail_loc>
+      <video:title>Mushrooms</video:title>
+      <video:description>A forest of giant mushroom-shaped trees becomes the blueprint for a piece of jewelry. She walks through the forest toward the sea, and the film closes on a pearl pendant that echoes the lines of the canopy.</video:description>
+      <video:content_loc>https://www.inmorphostudio.com/media/work/mushrooms.mp4</video:content_loc>
+      <video:duration>36</video:duration>
+      <video:publication_date>2026-06-09T08:44:06-04:00</video:publication_date>
+    </video:video>
+  </url>
+  <url>
+    <loc>https://www.inmorphostudio.com/work/splendid</loc>
+    <lastmod>2026-12-20</lastmod>
+    <video:video>
+      <video:thumbnail_loc>https://www.inmorphostudio.com/media/work/hotel-splendid-poster.jpg</video:thumbnail_loc>
+      <video:title>Splendid Conference &amp; SPA Resort</video:title>
+      <video:description>A film for the resort’s 20th anniversary. I photographed the hotel’s real restaurant lobby and brought it to life with AI-generated characters, keeping the interior exactly as it is. Countless stories unfold here every year. This is one of them.</video:description>
+      <video:content_loc>https://www.inmorphostudio.com/media/work/hotel-splendid.mp4</video:content_loc>
+      <video:duration>14</video:duration>
+      <video:publication_date>2026-08-10T08:57:18-04:00</video:publication_date>
+    </video:video>
+  </url>
+  <url>
+    <loc>https://www.inmorphostudio.com/work/coffin-taxi</loc>
+    <lastmod>2026-12-20</lastmod>
+    <video:video>
+      <video:thumbnail_loc>https://www.inmorphostudio.com/media/work/coffintaxi-cover.jpg</video:thumbnail_loc>
+      <video:title>Coffin Taxi</video:title>
+      <video:description>The viral Coffin Dance meme becomes a mini story about grandpa Tito, who takes his final ride in a coffin taxi with a glowing neon sign, styled after Pixar’s Coco. The ending plays with the credits, giving every character a tongue-in-cheek bio.</video:description>
+      <video:content_loc>https://www.inmorphostudio.com/media/work/coffintaxi.mp4</video:content_loc>
+      <video:duration>118</video:duration>
+      <video:publication_date>2026-11-30T14:16:17+01:00</video:publication_date>
+    </video:video>
+  </url>
+  <url>
+    <loc>https://www.inmorphostudio.com/work/pomegranate</loc>
+    <lastmod>2026-12-20</lastmod>
+    <video:video>
+      <video:thumbnail_loc>https://www.inmorphostudio.com/media/work/pomegranate-cover-poster.jpg</video:thumbnail_loc>
+      <video:title>Pomegranate</video:title>
+      <video:description>Velvet, pomegranate and red wine. A study of sensuality told through texture and close detail. Mood matters more here than plot.</video:description>
+      <video:content_loc>https://www.inmorphostudio.com/media/work/pomegranate.mp4</video:content_loc>
+      <video:duration>36</video:duration>
+      <video:publication_date>2026-06-05T11:19:07-04:00</video:publication_date>
+    </video:video>
+  </url>
+  <url>
+    <loc>https://www.inmorphostudio.com/work/miu-miu</loc>
+    <lastmod>2026-12-20</lastmod>
+    <video:video>
+      <video:thumbnail_loc>https://www.inmorphostudio.com/media/work/miumiu-cover.jpg</video:thumbnail_loc>
+      <video:title>Miu Miu</video:title>
+      <video:description>Behind the scenes of a shoot that never happened: subway escalators, lighting, camera and the final look in red lace and Miu Miu glasses. The film crew was generated too.</video:description>
+      <video:content_loc>https://www.inmorphostudio.com/media/work/miumiu.mp4</video:content_loc>
+      <video:duration>26</video:duration>
+      <video:publication_date>2026-06-05T11:38:04-04:00</video:publication_date>
+    </video:video>
   </url>
 </urlset>
