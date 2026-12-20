@@ -1,8 +1,11 @@
 /* Собирает страницы просмотра видео public/work/*.html и public/sitemap.xml.
    Тексты проектов берутся из массива `projects` в public/nadina-portfolio.html,
    поэтому править их нужно ТАМ, а потом запустить: node scripts/build-work-pages.mjs
-   Здесь лежит только то, чего нет на главной: адреса, даты публикации, title. */
-import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
+   Здесь лежит только то, чего нет на главной: адреса, даты публикации, ключевой запрос.
+   Запускается и сам перед каждой сборкой (prebuild): если у видео чего-то не хватает
+   для индексации, сборка останавливается и на сайт остаётся прежняя версия. */
+import { readFileSync, writeFileSync, mkdirSync, existsSync, statSync } from "node:fs";
+import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 
 const ROOT = fileURLToPath(new URL("../public/", import.meta.url));
@@ -23,46 +26,48 @@ const badges = grab("badges", "}");
 const homeVideos = JSON.parse(home.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1])["@graph"]
   .filter(x => x["@type"] === "VideoObject");
 
-/* uploadDate = самая ранняя подтверждённая публикация ролика.
+/* query = запрос, по которому страницу должны находить: один на страницу, без повторов.
+   type   = подпись с этим запросом, идёт в title, в описание и видна на странице.
+   uploadDate = самая ранняя подтверждённая публикация ролика.
    Vimeo: дата загрузки из открытого профиля vimeo.com/inmorphostudio (API отдаёт время США, Восток).
    coffintaxi: на Vimeo его нет, взята дата выхода на этом сайте (деплой 6a91d96). */
 const pages = [
   { slug: "le-smoking", video: "le-smoking", project: "le-smoking", ld: "le-smoking", w: 720, h: 540, sec: 61,
     uploadDate: "2026-09-18T10:59:55-04:00", // vimeo.com/1228103341
-    en: { type: "AI Fashion History Short Film" }, ru: { type: "историческая AI-короткометражка" } },
+    query: "ai fashion film", en: { type: "AI Fashion Film" }, ru: { type: "AI-короткометражка о моде" } },
   { slug: "agmes-heart", video: "agmes-heart", project: "agmes", ld: "agmes-heart", w: 480, h: 854, sec: 19,
     uploadDate: "2026-09-02T07:36:14-04:00", // vimeo.com/1223316814
-    en: { type: "AI Jewelry Film", h1: "AGMES — Heart", format: "Part of a three-part brand video series, 19 seconds",
+    query: "ai jewelry film", en: { type: "AI Jewelry Film", h1: "AGMES — Heart", format: "Part of a three-part brand video series, 19 seconds",
           lead: "She crosses the desert thirsting for something real and finds a pendant waiting at a hidden spring." },
     ru: { type: "AI-видео о подвеске", h1: "AGMES — Heart", format: "Часть серии из трёх видео для бренда, 19 секунд",
           lead: "Героиня идёт через пустыню в поисках чего-то настоящего и находит подвеску у скрытого источника." } },
   { slug: "agmes-bracelets", video: "agmes-bracelets", project: "agmes", ld: "agmes-bracelets", w: 480, h: 854, sec: 18,
     uploadDate: "2026-09-02T07:30:54-04:00", // vimeo.com/1223315563
-    en: { type: "AI Jewelry Film", h1: "AGMES — Bracelets", format: "Part of a three-part brand video series, 18 seconds",
+    query: "ai jewelry video", en: { type: "AI Jewelry Video", h1: "AGMES — Bracelets", format: "Part of a three-part brand video series, 18 seconds",
           lead: "Wind erases the dunes, while the form of a sculptural silver bracelet remains unchanged." },
     ru: { type: "AI-видео о браслетах", h1: "AGMES — Bracelets", format: "Часть серии из трёх видео для бренда, 18 секунд",
           lead: "Ветер стирает дюны, а форма скульптурного серебряного браслета остаётся неизменной." } },
   { slug: "agmes-earrings", video: "agmes-earrings", project: "agmes", ld: "agmes-earrings", w: 480, h: 854, sec: 15,
     uploadDate: "2026-09-02T08:19:08-04:00", // vimeo.com/1223327493
-    en: { type: "AI Jewelry Film", h1: "AGMES — Earrings", format: "Part of a three-part brand video series, 15 seconds",
+    query: "ai jewelry ad", en: { type: "AI Jewelry Ad Concept", h1: "AGMES — Earrings", format: "Part of a three-part brand video series, 15 seconds",
           lead: "Light moves on and the shadow fades with it. A pair of silver earrings holds the line the wind erases." },
     ru: { type: "AI-видео о серьгах", h1: "AGMES — Earrings", format: "Часть серии из трёх видео для бренда, 15 секунд",
           lead: "Свет уходит, и вместе с ним тает тень. Серебряные серьги держат линию, которую стирает ветер." } },
   { slug: "mushrooms", video: "mushrooms", project: "mushrooms", ld: "mushrooms", w: 720, h: 1280, sec: 36,
     uploadDate: "2026-06-09T08:44:06-04:00", // vimeo.com/1199747089
-    en: { type: "AI Art Film About Nature and Jewelry" }, ru: { type: "AI-ролик о природе и украшениях" } },
+    query: "ai short film", en: { type: "AI Short Film About Nature and Jewelry" }, ru: { type: "AI-ролик о природе и украшениях" } },
   { slug: "splendid", video: "hotel-splendid", project: "splendid", ld: "splendid", w: 1612, h: 1080, sec: 14,
     uploadDate: "2026-08-10T08:57:18-04:00", // vimeo.com/1216988999
-    en: { type: "AI Brand Film" }, ru: { type: "атмосферный AI-фильм" } },
+    query: "ai hotel video", en: { type: "AI Hotel Video" }, ru: { type: "AI-видео отеля" } },
   { slug: "coffin-taxi", video: "coffintaxi", project: "coffintaxi", ld: "coffintaxi", w: 1280, h: 720, sec: 118,
     uploadDate: "2026-11-30T14:16:17+01:00",
-    en: { type: "Animated AI Short Film" }, ru: { type: "анимационная AI-короткометражка" } },
+    query: "ai animated short film", en: { type: "AI Animated Short Film" }, ru: { type: "анимационная AI-короткометражка" } },
   { slug: "pomegranate", video: "pomegranate", project: "pomegranate", ld: "pomegranate", w: 480, h: 858, sec: 36,
     uploadDate: "2026-06-05T11:19:07-04:00", // vimeo.com/1198801953
-    en: { type: "AI Visual Study in Texture" }, ru: { type: "визуальный AI-этюд о фактуре" } },
+    query: "cinematic ai video", en: { type: "Cinematic AI Video" }, ru: { type: "кинематографичное AI-видео" } },
   { slug: "miu-miu", video: "miumiu", project: "miumiu", ld: "miumiu", w: 480, h: 854, sec: 26,
     uploadDate: "2026-06-05T11:38:04-04:00", // vimeo.com/1198807873
-    en: { type: "AI Fashion Backstage Video" }, ru: { type: "AI-бэкстейдж фешн-съёмки" } },
+    query: "ai fashion video", en: { type: "AI Fashion Video, Backstage" }, ru: { type: "AI-бэкстейдж фешн-съёмки" } },
 ];
 
 const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
@@ -81,6 +86,13 @@ const meta = text => {
   return out;
 };
 
+const problems = [];
+const need = (ok, p, text) => { if (!ok) problems.push(`${p}: ${text}`); };
+/* видео есть в projects, а страницы нет: без этого новое видео в поиск не попадёт */
+for (const pr of projects)
+  for (const v of pr.series ? pr.series.map(x => x.id) : pr.video ? [pr.video] : [])
+    need(pages.some(p => p.project === pr.id && p.video === v), v, "видео стоит на главной, но для него нет записи в pages (страницы просмотра)");
+
 for (const p of pages) {
   const pr = projects.find(x => x.id === p.project);
   const ld = homeVideos.find(x => x["@id"].endsWith("#video-" + p.ld));
@@ -96,8 +108,47 @@ for (const p of pages) {
     const base = p[l].lead ? t.desc.match(/[^.!?]+[.!?]+/g).slice(0, -1).join("").trim() : t.desc;
     p[l].desc = p[l].lead ? p[l].lead + " " + base : base;
     p[l].title = `${p[l].h1.replace(" — ", " ")}: ${p[l].type} | InMorpho Studio`;
-    p[l].meta = meta(p[l].desc);
+    p[l].meta = meta(upper(p[l].type) + ". " + p[l].desc);
   }
+}
+
+/* ===== ПРОВЕРКА ПЕРЕД СБОРКОЙ ===== */
+const queries = new Set();
+for (const p of pages) {
+  const s = p.slug, low = x => x.toLowerCase();
+  need(/^[a-z0-9-]+$/.test(s), s, "адрес: только латиница, цифры и дефис");
+  need(p.query, s, "не указан ключевой запрос query");
+  need(!queries.has(p.query), s, "запрос уже занят другой страницей: " + p.query);
+  queries.add(p.query);
+  need(p.query && low(p.en.title).includes(p.query), s, "запроса нет в title: " + p.query);
+  for (const l of ["en", "ru"]) {
+    need(p[l].meta.length >= 70, s, `описание ${l} короче 70 знаков`);
+    need(pr_ok(p.pr[l]), s, `не заполнены task / role / footnote (${l})`);
+  }
+  need(!/—/.test(p.ru.type + p.ru.format + p.ru.desc), s, "длинное тире в русском тексте");
+  need(/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d[+-]\d\d:\d\d$/.test(p.uploadDate || ""), s, "uploadDate: нужна дата, время и часовой пояс");
+  need(new Date(p.uploadDate) <= new Date(), s, "uploadDate в будущем");
+  need(p.ld.uploadDate === p.uploadDate, s, "uploadDate в JSON-LD главной другая");
+  need(p.ld.url === p.url, s, "url в JSON-LD главной не ведёт на страницу просмотра");
+  need(home.includes(`<a href="/work/${s}">`), s, "нет ссылки в подвале главной (.foot-films)");
+  need((p.pr.page || "").startsWith("/work/"), s, "у проекта на главной не заполнено поле page");
+  const file = `${ROOT}media/work/${p.video}.mp4`;
+  need(existsSync(file), s, "нет файла видео " + p.video + ".mp4");
+  need(!existsSync(file) || statSync(file).size < 100 * 1024 * 1024, s, "видео больше 100 МБ, GitHub его не примет");
+  need(existsSync(ROOT + p.poster.slice(1)), s, "нет обложки " + p.poster);
+  /* размеры и длительность сверяются, если на компьютере есть ffprobe (на Vercel его нет) */
+  const probe = spawnSync("ffprobe", ["-v", "error", "-select_streams", "v:0", "-show_entries", "stream=width,height:format=duration", "-of", "json", file], { encoding: "utf8" });
+  if (!probe.error && probe.status === 0) {
+    const j = JSON.parse(probe.stdout), iso = (p.ld.duration.match(/PT(?:(\d+)M)?(?:(\d+)S)?/) || []).slice(1).map(x => +(x || 0));
+    need(j.streams[0].width === p.w && j.streams[0].height === p.h, s, `размер кадра на самом деле ${j.streams[0].width}x${j.streams[0].height}`);
+    need(Math.abs(j.format.duration - p.sec) <= 1, s, "sec не совпадает с длиной видео " + j.format.duration);
+    need(iso[0] * 60 + iso[1] === p.sec, s, "duration в JSON-LD главной не совпадает с sec");
+  }
+}
+function pr_ok(t) { return Boolean(t.task && t.role && t.footnote && t.desc && t.title); }
+if (problems.length) {
+  console.error("СБОРКА ОСТАНОВЛЕНА, видео не готово к индексации:\n- " + problems.join("\n- "));
+  process.exit(1);
 }
 
 const css = `
@@ -170,7 +221,7 @@ function page(p) {
       { "@type": "VideoObject", "@id": p.ld["@id"], name: en.h1, description: en.desc,
         thumbnailUrl: [abs], uploadDate: p.uploadDate, duration: p.ld.duration,
         contentUrl: p.ld.contentUrl, url: p.url, mainEntityOfPage: { "@id": p.url + "#webpage" },
-        width: p.w, height: p.h, creditText: pr.en.footnote,
+        width: p.w, height: p.h, keywords: [p.query, p.ru.type], creditText: pr.en.footnote,
         creator: { "@type": "Person", "@id": SITE + "/#person", name: "Nadina Shirina", url: SITE + "/" },
         publisher: { "@type": "Organization", "@id": SITE + "/#organization", name: "InMorpho Studio", url: SITE + "/", logo: SITE + "/media/avatar.jpg" } },
       { "@type": "BreadcrumbList", "@id": p.url + "#breadcrumb", itemListElement: [
@@ -246,7 +297,7 @@ ${jsonLd(graph)}
       <div class="info">
         <p class="type">${both(l => categories[pr.category][l])}${badge}</p>
         <h1>${esc(en.h1)}</h1>
-        <p class="format">${both(l => p[l].format)}</p>
+        <p class="format">${both(l => upper(p[l].type) + " · " + p[l].format)}</p>
         <p class="desc">${both(l => p[l].desc)}</p>
         ${line(pr.taskKind === "idea" ? "idea" : "task", "task")}
         ${line("role", "role")}
@@ -307,10 +358,5 @@ ${pages.map(p => `  <url>
 </urlset>
 `);
 
-/* главная обязана содержать те же даты и ссылку на каждую страницу */
-for (const p of pages) {
-  if (p.ld.uploadDate !== p.uploadDate || p.ld.url !== p.url) throw new Error("JSON-LD главной расходится: " + p.slug);
-  if (!home.includes(`href="/work/${p.slug}"`)) throw new Error("на главной нет ссылки: " + p.slug);
-}
 console.log("собрано страниц:", pages.length);
 for (const p of pages) for (const l of ["en", "ru"]) console.log(l, "|", p[l].title, "|", p[l].meta.length, p[l].meta);
